@@ -1,0 +1,240 @@
+Community Notice Board – Complete Project Structure
+Tech : MERN 
+
+1. Role-wise Module Distribution
+Module / Functionality	Admin	User
+Dashboard		✓	✓
+Registration		—	✓
+Login / Logout		✓	✓
+Manage Profile		✓	✓
+Change Password		✓	✓
+View All Users		✓	—
+View User Details	✓	—
+Manage Notices		✓	—
+Add Notice		✓	✓	
+Edit Notice		✓	✓(own)
+Delete Notice		✓	✓(own)
+View All Notices	✓	✓
+View Notice Details	✓	✓
+Manage Categories	✓	—
+Add Category		✓	—
+Edit Category		✓	—
+Delete Category		✓	—
+Approve / Reject Notice	✓	—
+View Pending Notices	✓	—
+Search Notices		✓	✓
+Filter Notices		✓	✓
+View Notice History	✓	—
+View Notifications	✓	✓
+
+------------------------------------------------------------------------------------------
+2) MONGO db collections:
+
+1. User Collection
+{
+  "name": "Rahul Patel",
+  "email": "rahul@gmail.com",
+  "password": "hashed_password",
+  "mobile": "9876543210",
+  "address": "Shreeji Residency",
+  "role": "user",
+  "status": "active"
+}
+
+
+2. Category Collection
+{
+  "catgName": "Water Supply",
+  "description": "Water related notices",
+  "status": "active"
+}
+
+3. Notice Collection
+{
+  "title": "Water Supply Notice",
+  "description": "Water supply closed tomorrow",
+  "catId": "CAT001",
+  "createBy": "ADM001",
+  "approvalStatus": "approved",
+  "publishDate": "2026-12-25",
+  "expiryDate": "2026-12-27"
+}
+
+4. Saved Notice Collection
+{
+  "savedId": "SAV001",
+  "userId": "USR001",
+  "noticeId": "NOT001"
+}
+
+5. Activity Log Collection
+{
+  "adminId": "ADM001",
+  "action": "Add Notice",
+  "description": "New notice added",
+  "createAt": "2026-12-25"
+}
+---------------------------------------------
+Community Notice Board – Frontend Folder Structure
+MERN Stack – React.js
+
+frontend/
+│
+├── public/
+│   └── images/
+│
+├── src/
+│   │
+│   ├── assets/
+│   │   ├── images/
+│   │   ├── icons/
+│   │   └── styles/
+│   │       ├── global.css
+│   │       └── responsive.css
+│   │
+│   ├── components/
+│   │   ├── common/
+│   │   │   ├── Header.jsx
+│   │   │   ├── Footer.jsx
+│   │   │   ├── Navbar.jsx
+│   │   │   ├── Sidebar.jsx
+│   │   │   ├── Loader.jsx
+│   │   │   ├── ConfirmDialog.jsx
+│   │   │   ├── SearchBar.jsx
+│   │   │   ├── Pagination.jsx
+│   │   │   └── ProtectedRoute.jsx
+│   │   │
+│   │   ├── forms/
+│   │   │   ├── UserForm.jsx
+│   │   │   ├── CategoryForm.jsx
+│   │   │   └── NoticeForm.jsx
+│   │   │
+│   │   └── tables/
+│   │       ├── UserTable.jsx
+│   │       ├── CategoryTable.jsx
+│   │       └── NoticeTable.jsx
+│   │
+│   ├── layouts/
+│   │   ├── AdminLayout.jsx
+│   │   └── UserLayout.jsx
+│   │
+│   ├── pages/
+│   │   │
+│   │   ├── admin/
+│   │   │   ├──  AdminLogin.jsx
+│   │   │   ├──  Dashboard.jsx
+│   │   │   ├──  ManageUser.jsx
+│   │   │   ├── ManageCategory.jsx
+│   │   │   ├──  ManageNotice.jsx
+│   │   │   ├──  NoticeApproval.jsx
+│   │   │   ├── NoticeHistory.jsx
+│   │   │   ├──  ActivityLogs.jsx
+│   │   │   ├── Notifications.jsx
+│   │   │   ├──  MyProfile.jsx
+│   │   │   └──  ChangePassword.jsx
+│   │   │
+│   │   └── user/
+│   │       ├──    UserRegistration.jsx
+│   │       ├── UserLogin.jsx
+│   │       ├──   Dashboard.jsx
+│   │       ├──   NoticeBoard.jsx
+│   │       ├──   NoticeDetails.jsx
+│   │       ├──   SubmitNotice.jsx
+│   │       ├──   MyNotices.jsx
+│   │       ├──   SavedNotices.jsx
+│   │       ├──   Notifications.jsx
+│   │       ├──   MyProfile.jsx
+│   │       └──  ChangePassword.jsx
+│   │
+│   ├── services/
+│   │   ├── api.js
+│   │   ├── authService.js
+│   │   ├── userService.js
+│   │   ├── categoryService.js
+│   │   ├── noticeService.js
+│   │   ├── savedNoticeService.js
+│   │   ├── notificationService.js
+│   │   └── activityLogService.js
+│   │
+│   ├── hooks/
+│   │   ├── useAuth.js
+│   │   └── useFetch.js
+│   │
+│   ├── context/
+│   │   └── AuthContext.jsx
+│   │
+│   ├── utils/
+│   │   ├── validators.js
+│   │   └── formatDate.js
+│   │
+│   ├── App.jsx
+│   └── main.jsx
+│
+├── .env
+├── .gitignore
+├── index.html
+└── package.json
+
+--------------------------------------------------------------
+backend/
+│
+├── config/
+│   └── db.js
+│
+├── models/
+│   ├── User.js
+│   ├── Category.js
+│   ├── Notice.js
+│   ├── SavedNotice.js
+│   ├── Notification.js
+│   └── ActivityLog.js
+│
+├── controllers/
+│   ├── authController.js
+│   ├── adminController.js
+│   ├── userController.js
+│   ├── categoryController.js
+│   ├── noticeController.js
+│   ├── noticeApprovalController.js
+│   ├── savedNoticeController.js
+│   ├── notificationController.js
+│   ├── activityLogController.js
+│   └── dashboardController.js
+│
+├── routes/
+│   ├── authRoutes.js
+│   ├── adminRoutes.js
+│   ├── userRoutes.js
+│   ├── categoryRoutes.js
+│   ├── noticeRoutes.js
+│   ├── noticeApprovalRoutes.js
+│   ├── savedNoticeRoutes.js
+│   ├── notificationRoutes.js
+│   ├── activityLogRoutes.js
+│   └── dashboardRoutes.js
+│
+├── middleware/
+│   ├── authMiddleware.js
+│   ├── roleMiddleware.js
+│   ├── errorMiddleware.js
+│   ├── uploadMiddleware.js
+│   └── validationMiddleware.js
+│
+├── utils/
+│   ├── generateToken.js
+│   ├── generateActivityLog.js
+│   ├── generateNotification.js
+│   └── generateResponse.js
+│
+├── seeders/
+│   ├── adminSeeder.js
+│   ├── categorySeeder.js
+│   └── seeder.js
+│
+├── uploads/
+│   └── notices/
+│
+├── .env
+├── .gitignore
+├── package.json
+└── server.js

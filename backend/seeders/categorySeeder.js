@@ -1,0 +1,59 @@
+const mongoose = require("mongoose");
+const Category = require("../models/Category");
+require("dotenv").config();
+
+const categorySeeder = async () => {
+  try {
+    await mongoose.connect(process.env.MONGO_URI);
+
+    console.log("MongoDB Connected");
+
+    const categories = [
+      {
+        catgName: "Water Supply",
+        description: "Water related notices",
+        status: "active"
+      },
+      {
+        catgName: "Education",
+        description: "Educational and academic notices",
+        status: "active"
+      },
+      {
+        catgName: "Maintenance",
+        description: "Building and maintenance related notices",
+        status: "active"
+      },
+      {
+        catgName: "General",
+        description: "General information and announcements",
+        status: "active"
+      },
+      {
+        catgName: "Important Notice",
+        description: "Important announcements for all users",
+        status: "active"
+      }
+    ];
+
+    for (const category of categories) {
+      await Category.updateOne(
+        { catgName: category.catgName },
+        { $setOnInsert: category },
+        { upsert: true }
+      );
+    }
+
+    console.log("Category Seeder Successfully Completed");
+
+    await mongoose.disconnect();
+    process.exit(0);
+
+  } catch (error) {
+    console.error("Seeder Error:", error);
+    await mongoose.disconnect();
+    process.exit(1);
+  }
+};
+
+categorySeeder();
