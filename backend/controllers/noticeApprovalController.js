@@ -2,6 +2,7 @@
 const Notice = require("../models/Notice");
 const generateResponse = require("../utils/generateResponse");
 const generateActivityLog = require("../utils/generateActivityLog");
+const generateNotification = require("../utils/generateNotification");
 
 // View Pending Notices
 const getPendingNotices = async (req, res) => {
@@ -38,6 +39,8 @@ const approveNotice = async (req, res) => {
       "Approve Notice",
       `Admin approved notice ${notice.title}`
     );
+    await generateNotification(notice.createBy, "Notice approved", `Your notice “${notice.title}” was approved.`)
+      .catch((notificationError) => console.error("Could not create user notification:", notificationError.message));
 
     return generateResponse(
       res, 200, true, "Notice approved successfully", notice
@@ -65,6 +68,8 @@ const rejectNotice = async (req, res) => {
       "Reject Notice",
       `Admin rejected notice ${notice.title}`
     );
+    await generateNotification(notice.createBy, "Notice rejected", `Your notice “${notice.title}” was rejected.`)
+      .catch((notificationError) => console.error("Could not create user notification:", notificationError.message));
 
     return generateResponse(
       res, 200, true, "Notice rejected successfully", notice

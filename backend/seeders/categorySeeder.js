@@ -10,6 +10,11 @@ const categorySeeder = async () => {
 
     const categories = [
       {
+        catgName: "Water Supply Notice",
+        description: "Water supply related notices",
+        status: "active"
+      },
+      {
         catgName: "Water Supply",
         description: "Water related notices",
         status: "active"
@@ -37,11 +42,15 @@ const categorySeeder = async () => {
     ];
 
     for (const category of categories) {
-      await Category.updateOne(
-        { catgName: category.catgName },
-        { $setOnInsert: category },
-        { upsert: true }
-      );
+      const existingCategory = await Category.findOne({ catgName: category.catgName });
+      if (!existingCategory) {
+        await Category.create(category);
+      } else if (!existingCategory.description?.trim()) {
+        await Category.updateOne(
+          { _id: existingCategory._id },
+          { $set: { description: category.description } }
+        );
+      }
     }
 
     console.log("Category Seeder Successfully Completed");

@@ -1,7 +1,44 @@
 
 const User = require("../models/User");
+const bcrypt = require("bcryptjs");
 const generateResponse = require("../utils/generateResponse");
 const generateActivityLog = require("../utils/generateActivityLog");
+
+// Add User (Admin)
+const addUser = async (req, res) => {
+  try {
+    const { name, email, password, mobile, address } = req.body;
+    if (!name || !email || !password || !mobile || !address) {
+      return generateResponse(res, 400, false, "All fields are required");
+    }
+    if (password.length < 6) {
+      return generateResponse(res, 400, false, "Password must be at least 6 characters");
+    }
+
+    const existingUser = await User.findOne({ email });
+    if (existingUser) {
+      return generateResponse(res, 400, false, "Email already registered");
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+    const user = await User.create({
+      name,
+      email,
+      password: hashedPassword,
+      mobile,
+      address,
+      role: "user",
+      status: req.body.status === "inactive" ? "inactive" : "active",
+    });
+
+    await generateActivityLog(req.user._id, "Add User", `Admin added user ${user.name}`);
+    const safeUser = user.toObject();
+    delete safeUser.password;
+    return generateResponse(res, 201, true, "User added successfully", safeUser);
+  } catch (error) {
+    return generateResponse(res, 500, false, error.message);
+  }
+};
 
 // Get All Users
 const getAllUsers = async (req, res) => {
@@ -92,6 +129,7 @@ const deleteUser = async (req, res) => {
 };
 
 module.exports = {
+  addUser,
   getAllUsers,
   getUserDetails,
   updateUser,

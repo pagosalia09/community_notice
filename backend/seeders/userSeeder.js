@@ -59,17 +59,28 @@ const userSeeder = async () => {
 
     for (const user of users) {
       const hashedPassword = await bcrypt.hash(user.password, 10);
+      const existingUser = await User.findOne({ email: user.email });
 
-      await User.updateOne(
-        { email: user.email },
-        {
-          $setOnInsert: {
-            ...user,
-            password: hashedPassword
+      if (!existingUser) {
+        await User.create({ ...user, password: hashedPassword });
+      } else {
+        const missingFields = {};
+        for (const field of ["name", "mobile", "address", "role", "status"]) {
+          if (!existingUser[field] || (field === "role" && existingUser[field] !== user[field])) {
+            missingFields[field] = user[field];
           }
-        },
-        { upsert: true }
-      );
+        }
+        if (typeof existingUser.password !== "string" || !existingUser.password) {
+          missingFields.password = hashedPassword;
+        }
+
+        if (Object.keys(missingFields).length > 0) {
+          await User.updateOne(
+            { _id: existingUser._id },
+            { $set: missingFields }
+          );
+        }
+      }
     }
 
     console.log("User Seeder Successfully Completed");

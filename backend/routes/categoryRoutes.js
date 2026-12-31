@@ -13,22 +13,13 @@ const {
 const authMiddleware = require("../middleware/authMiddleware");
 const roleMiddleware = require("../middleware/roleMiddleware");
 
-// All Category Routes - Admin Only
-router.use(authMiddleware, roleMiddleware("admin"));
+// Signed-in users need to read categories to submit notices.
+router.get("/", authMiddleware, getAllCategories);
+router.get("/:id", authMiddleware, getCategoryDetails);
 
-// Add Category
-router.post("/", addCategory);
-
-// View All Categories
-router.get("/", getAllCategories);
-
-// View Category Details
-router.get("/:id", getCategoryDetails);
-
-// Update Category
-router.put("/:id", updateCategory);
-
-// Delete Category
-router.delete("/:id", deleteCategory);
+// Category changes are admin-only.
+router.post("/", authMiddleware, roleMiddleware("admin"), addCategory);
+router.put("/:id", authMiddleware, roleMiddleware("admin"), updateCategory);
+router.delete("/:id", authMiddleware, roleMiddleware("admin"), deleteCategory);
 
 module.exports = router;

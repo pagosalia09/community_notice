@@ -1,6 +1,7 @@
 
 const User = require("../models/User");
 const bcrypt = require("bcryptjs");
+const crypto = require("crypto");
 const generateToken = require("../utils/generateToken");
 const generateResponse = require("../utils/generateResponse");
 
@@ -66,6 +67,12 @@ const loginUser = async (req, res) => {
     if (user.status !== "active") {
       return generateResponse(
         res, 403, false, "Your account is inactive"
+      );
+    }
+
+    if (typeof user.password !== "string" || !user.password) {
+      return generateResponse(
+        res, 401, false, "This account has no password set. Run the user seeder or register a new account."
       );
     }
 
@@ -138,8 +145,71 @@ const changePassword = async (req, res) => {
   }
 };
 
+// Start a local development password reset for an admin account.
+const forgotAdminPassword = async (req, res) => {
+  try {
+    const { email } = req.body;
+    if (!email) return generateResponse(res, 400, false, "Email is required");
+
+    if (process.env.NODE_ENV !== "development") {
+      return generateResponse(res, 503, false, "Password reset email delivery is not configured");
+    }
+
+    const user = await User.findOne({ email, role: "admin", status: "active" });
+    if (!user) {
+      return generateResponse(res, 200, true, "If an active admin account matches, a reset token will be provided.");
+    }
+
+    const resetToken = crypto.randomBytes(32).toString("hex");
+    user.passwordResetToken = crypto.createHash("sha256").update(resetToken).digest("hex");
+    user.passwordResetExpires = new Date(Date.now() + 15 * 60 * 1000);
+    await user.save();
+
+    return generateResponse(
+      res,
+      200,
+      true,
+      "Development reset token generated. It expires in 15 minutes.",
+      { resetToken }
+    );
+  } catch (error) {
+    return generateResponse(res, 500, false, error.message);
+  }
+};
+
+const resetAdminPassword = async (req, res) => {
+  try {
+    const { token, newPassword } = req.body;
+    if (!token || !newPassword) {
+      return generateResponse(res, 400, false, "Reset token and new password are required");
+    }
+    if (newPassword.length < 6) {
+      return generateResponse(res, 400, false, "New password must be at least 6 characters");
+    }
+
+    const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
+    const user = await User.findOne({
+      role: "admin",
+      passwordResetToken: tokenHash,
+      passwordResetExpires: { $gt: new Date() }
+    }).select("+passwordResetToken +passwordResetExpires");
+
+    if (!user) return generateResponse(res, 400, false, "Reset token is invalid or expired");
+
+    user.password = await bcrypt.hash(newPassword, 10);
+    user.passwordResetToken = undefined;
+    user.passwordResetExpires = undefined;
+    await user.save();
+    return generateResponse(res, 200, true, "Admin password reset successfully");
+  } catch (error) {
+    return generateResponse(res, 500, false, error.message);
+  }
+};
+
 module.exports = {
   registerUser,
   loginUser,
-  changePassword
+  changePassword,
+  forgotAdminPassword,
+  resetAdminPassword
 };

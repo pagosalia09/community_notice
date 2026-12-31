@@ -17,6 +17,7 @@ const noticeApprovalRoutes = require("./routes/noticeApprovalRoutes");
 const savedNoticeRoutes = require("./routes/savedNoticeRoutes");
 const activityLogRoutes = require("./routes/activityLogRoutes");
 const dashboardRoutes = require("./routes/dashboardRoutes");
+const notificationRoutes = require("./routes/notificationRoutes");
 
 // Load Environment Variables
 dotenv.config();
@@ -43,6 +44,7 @@ app.use("/api/notice-approval", noticeApprovalRoutes);
 app.use("/api/saved-notices", savedNoticeRoutes);
 app.use("/api/activity-logs", activityLogRoutes);
 app.use("/api/dashboard", dashboardRoutes);
+app.use("/api/notifications", notificationRoutes);
 
 // Error Middleware
 app.use(errorMiddleware);

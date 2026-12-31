@@ -1,7 +1,9 @@
 
 const Notice = require("../models/Notice");
+const User = require("../models/User");
 const generateResponse = require("../utils/generateResponse");
 const generateActivityLog = require("../utils/generateActivityLog");
+const generateNotification = require("../utils/generateNotification");
 
 // Add Notice
 const addNotice = async (req, res) => {
@@ -34,6 +36,12 @@ const addNotice = async (req, res) => {
         "Add Notice",
         `Admin added notice ${title}`
       );
+    } else {
+      const admins = await User.find({ role: "admin", status: "active" }).select("_id");
+      await Promise.all(admins.map((admin) =>
+        generateNotification(admin._id, "Notice awaiting approval", `${req.user.name} submitted “${title}”.`)
+          .catch((notificationError) => console.error("Could not create admin notification:", notificationError.message))
+      ));
     }
 
     return generateResponse(res, 201, true, "Notice added successfully", notice);
@@ -174,6 +182,61 @@ const getMyNotices = async (req, res) => {
   }
 };
 
+// Admin notice management
+const getManagedNotices = async (req, res) => {
+  try {
+    const notices = await Notice.find()
+      .sort({ publishDate: -1 })
+      .populate("catId", "catgName")
+      .populate("createBy", "name email");
+
+    return generateResponse(res, 200, true, "Notices fetched successfully", notices);
+  } catch (error) {
+    return generateResponse(res, 500, false, error.message);
+  }
+};
+
+const updateManagedNotice = async (req, res) => {
+  try {
+    const { title, description, catId, publishDate, expiryDate } = req.body;
+    if (!title || !description || !catId || !publishDate || !expiryDate) {
+      return generateResponse(res, 400, false, "All fields are required");
+    }
+    if (new Date(expiryDate) < new Date(publishDate)) {
+      return generateResponse(res, 400, false, "Expiry date must be after publish date");
+    }
+
+    const notice = await Notice.findById(req.params.id);
+    if (!notice) return generateResponse(res, 404, false, "Notice not found");
+
+    notice.title = title;
+    notice.description = description;
+    notice.catId = catId;
+    notice.publishDate = publishDate;
+    notice.expiryDate = expiryDate;
+    await notice.save();
+    await notice.populate("catId", "catgName");
+    await notice.populate("createBy", "name email");
+
+    await generateActivityLog(req.user._id, "Update Notice", `Admin updated notice ${notice.title}`);
+    return generateResponse(res, 200, true, "Notice updated successfully", notice);
+  } catch (error) {
+    return generateResponse(res, 500, false, error.message);
+  }
+};
+
+const deleteManagedNotice = async (req, res) => {
+  try {
+    const notice = await Notice.findByIdAndDelete(req.params.id);
+    if (!notice) return generateResponse(res, 404, false, "Notice not found");
+
+    await generateActivityLog(req.user._id, "Delete Notice", `Admin deleted notice ${notice.title}`);
+    return generateResponse(res, 200, true, "Notice deleted successfully");
+  } catch (error) {
+    return generateResponse(res, 500, false, error.message);
+  }
+};
+
 module.exports = {
   addNotice,
   getAllNotices,
@@ -182,5 +245,8 @@ module.exports = {
   deleteNotice,
   searchNotices,
   filterNotices,
-  getMyNotices
+  getMyNotices,
+  getManagedNotices,
+  updateManagedNotice,
+  deleteManagedNotice
 };
