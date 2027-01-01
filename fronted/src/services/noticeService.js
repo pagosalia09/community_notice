@@ -6,6 +6,42 @@ export const getAllNotices = async (params = {}) => {
   return response.data;
 };
 
+// Admin notice management
+export const getManagedNotices = async () => {
+  const response = await api.get("/admin/notices");
+  return response.data;
+};
+
+export const updateManagedNotice = async (id, noticeData) => {
+  const response = await api.put(`/admin/notices/${id}`, noticeData);
+  return response.data;
+};
+
+export const deleteManagedNotice = async (id) => {
+  const response = await api.delete(`/admin/notices/${id}`);
+  return response.data;
+};
+
+export const getPendingNotices = async () => {
+  const response = await api.get("/notice-approval/pending");
+  return response.data;
+};
+
+export const approveNotice = async (id) => {
+  const response = await api.put(`/notice-approval/approve/${id}`);
+  return response.data;
+};
+
+export const rejectNotice = async (id) => {
+  const response = await api.put(`/notice-approval/reject/${id}`);
+  return response.data;
+};
+
+export const getNoticeHistory = async () => {
+  const response = await api.get("/notice-approval/history");
+  return response.data;
+};
+
 // Get Notice By ID
 export const getNoticeById = async (id) => {
   const response = await api.get(`/notices/${id}`);
@@ -54,6 +90,13 @@ export const getMyNotices = async () => {
 
 export default {
   getAllNotices,
+  getManagedNotices,
+  updateManagedNotice,
+  deleteManagedNotice,
+  getPendingNotices,
+  approveNotice,
+  rejectNotice,
+  getNoticeHistory,
   getNoticeById,
   addNotice,
   updateNotice,

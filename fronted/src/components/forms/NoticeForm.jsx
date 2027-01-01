@@ -10,7 +10,7 @@ const NoticeForm = ({
   const [formData, setFormData] = useState({
     title: initialData.title || "",
     description: initialData.description || "",
-    catId: initialData.catId || "",
+    catId: initialData.catId?._id || initialData.catId || "",
     publishDate: initialData.publishDate
       ? initialData.publishDate.slice(0, 10)
       : "",

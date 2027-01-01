@@ -3,6 +3,7 @@ import React from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { FaBell, FaSignOutAlt } from "react-icons/fa";
 import useAuth from "../../hooks/useAuth";
+import BrandLogo from "./BrandLogo";
 
 const Header = ({ userName }) => {
   const { logout, user } = useAuth();
@@ -22,7 +23,7 @@ const Header = ({ userName }) => {
     <header className="main-header">
       <div className="header-logo">
         <Link to="/">
-          <h2>Community Notice Board</h2>
+          <BrandLogo compact />
         </Link>
       </div>
 

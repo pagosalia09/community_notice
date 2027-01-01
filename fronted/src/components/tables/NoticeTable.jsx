@@ -45,24 +45,27 @@ const NoticeTable = ({
                     type="button"
                     onClick={() => onView(notice)}
                     title="View"
+                    aria-label={`View ${notice.title}`}
                   >
-                    <FaEye />
+                    <FaEye aria-hidden="true" /> View
                   </button>
 
                   <button
                     type="button"
                     onClick={() => onEdit(notice)}
                     title="Edit"
+                    aria-label={`Edit ${notice.title}`}
                   >
-                    <FaEdit />
+                    <FaEdit aria-hidden="true" /> Edit
                   </button>
 
                   <button
                     type="button"
                     onClick={() => onDelete(notice._id)}
                     title="Delete"
+                    aria-label={`Delete ${notice.title}`}
                   >
-                    <FaTrash />
+                    <FaTrash aria-hidden="true" /> Delete
                   </button>
                 </td>
               </tr>

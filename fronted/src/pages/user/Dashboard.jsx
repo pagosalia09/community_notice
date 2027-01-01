@@ -1,28 +1,34 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
+import { getUserDashboard } from "../../services/dashboardService";
 
 const Dashboard = () => {
+  const [data, setData] = useState(null);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    getUserDashboard()
+      .then((response) => {
+        if (active) setData(response.data);
+      })
+      .catch((requestError) => {
+        if (active) {
+          setError(requestError.response?.data?.message || "Could not load dashboard.");
+        }
+      });
+    return () => { active = false; };
+  }, []);
+
   const dashboardData = [
-    {
-      title: "Total Notices",
-      count: 0,
-    },
-    {
-      title: "Approved Notices",
-      count: 0,
-    },
-    {
-      title: "Pending Notices",
-      count: 0,
-    },
-    {
-      title: "Saved Notices",
-      count: 0,
-    },
+    { title: "Total Notices", count: data?.totalNotices ?? "—" },
+    { title: "My Notices", count: data?.myNotices ?? "—" },
+    { title: "Saved Notices", count: data?.savedNotices ?? "—" },
   ];
 
   return (
     <div className="container">
       <h2 className="page-title">User Dashboard</h2>
+      {error && <div className="alert alert-danger">{error}</div>}
 
       <div className="dashboard-cards">
         {dashboardData.map((item, index) => (

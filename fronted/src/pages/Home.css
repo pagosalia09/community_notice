@@ -1,6 +1,6 @@
 ﻿.home-page { min-height: 100vh; display: flex; flex-direction: column; background: #f5f7fb; color: #182230; }
 .home-navbar { min-height: 76px; padding: 14px clamp(20px, 7vw, 100px); display: flex; align-items: center; justify-content: space-between; gap: 24px; border-bottom: 1px solid #e5eaf1; background: #fff; }
-.home-navbar h2 { margin: 0; color: #182230; font-size: 1.2rem; letter-spacing: -.04em; }
+.home-brand { display: inline-flex; align-items: center; }
 .home-nav-links { display: flex; align-items: center; gap: 10px; }
 .home-nav-links a { padding: 9px 13px; border-radius: 8px; color: #526178; font-size: .9rem; font-weight: 600; transition: .18s ease; }
 .home-nav-links a:hover { background: #edf1ff; color: #3659d9; }

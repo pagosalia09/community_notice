@@ -1,12 +1,14 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import BrandLogo from "../components/common/BrandLogo";
+import Footer from "../components/common/Footer";
 import "./Home.css";
 
 const Home = () => {
   return (
     <div className="home-page">
       <nav className="home-navbar">
-        <h2>Community Notice Board</h2>
+        <Link to="/" className="home-brand"><BrandLogo /></Link>
 
         <div className="home-nav-links">
           <Link to="/login">User Login</Link>
@@ -36,9 +38,7 @@ const Home = () => {
         </div>
       </section>
 
-      <footer className="home-footer">
-        <p>© 2026 Community Notice Board. All Rights Reserved.</p>
-      </footer>
+      <Footer />
     </div>
   );
 };

@@ -1,42 +1,62 @@
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
+import { deleteNotification, getAllNotifications, markNotificationAsRead } from "../../services/notificationService";
+import { formatDateTime } from "../../utils/formatDate";
 
 const Notifications = () => {
-  // Temporary data - Backend integration પછી connect કરીશું.
-  const [notifications] = useState([
-    {
-      _id: "1",
-      title: "Notice Approved",
-      message: "Your Water Supply Notice has been approved.",
-      date: "2026-12-30",
-    },
-    {
-      _id: "2",
-      title: "Notice Pending",
-      message: "Your Electricity Notice is waiting for Admin approval.",
-      date: "2026-12-29",
-    },
-  ]);
+  const [notifications, setNotifications] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  const loadNotifications = useCallback(async () => {
+    try {
+      setError("");
+      const response = await getAllNotifications();
+      setNotifications(response.data || []);
+    } catch (requestError) {
+      setError(requestError.response?.data?.message || "Could not load notifications.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => { loadNotifications(); }, [loadNotifications]);
+
+  const markRead = async (notification) => {
+    try {
+      await markNotificationAsRead(notification._id);
+      setNotifications((current) => current.map((item) => item._id === notification._id ? { ...item, isRead: true } : item));
+      setError("");
+    } catch (requestError) {
+      setError(requestError.response?.data?.message || "Could not mark notification as read.");
+    }
+  };
+
+  const remove = async (notification) => {
+    try {
+      await deleteNotification(notification._id);
+      setNotifications((current) => current.filter((item) => item._id !== notification._id));
+      setError("");
+    } catch (requestError) {
+      setError(requestError.response?.data?.message || "Could not delete notification.");
+    }
+  };
 
   return (
     <div className="container">
       <h2 className="page-title">Notifications</h2>
-
-      <div className="card">
-        {notifications.length > 0 ? (
-          notifications.map((notification) => (
-            <div className="notification-item" key={notification._id}>
-              <h3>{notification.title}</h3>
-
-              <p>{notification.message}</p>
-
-              <small>{notification.date}</small>
-
-              <hr />
+      {error && <div className="alert alert-danger">{error}</div>}
+      <div className="notification-list">
+        {loading ? <p>Loading notifications…</p> : notifications.length ? notifications.map((notification) => (
+          <article className="notification-card" key={notification._id}>
+            <h3>{notification.title} {!notification.isRead && <small>(Unread)</small>}</h3>
+            <p>{notification.message}</p>
+            <small>{formatDateTime(notification.createdAt)}</small>
+            <div className="mt-2">
+              {!notification.isRead && <button type="button" onClick={() => markRead(notification)}>Mark as read</button>}{" "}
+              <button type="button" onClick={() => remove(notification)}>Delete</button>
             </div>
-          ))
-        ) : (
-          <p>No notifications available.</p>
-        )}
+          </article>
+        )) : <p>No notifications available.</p>}
       </div>
     </div>
   );

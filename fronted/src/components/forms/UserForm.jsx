@@ -8,7 +8,6 @@ const UserForm = ({ initialData = {}, onSubmit, isEdit = false }) => {
     password: "",
     mobile: initialData.mobile || "",
     address: initialData.address || "",
-    role: initialData.role || "user",
     status: initialData.status || "active"
   });
 
@@ -75,17 +74,8 @@ const UserForm = ({ initialData = {}, onSubmit, isEdit = false }) => {
         name="address"
         value={formData.address}
         onChange={handleChange}
+        required
       />
-
-      <label>Role</label>
-      <select
-        name="role"
-        value={formData.role}
-        onChange={handleChange}
-      >
-        <option value="user">User</option>
-        <option value="admin">Admin</option>
-      </select>
 
       <label>Status</label>
       <select

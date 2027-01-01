@@ -25,8 +25,18 @@ export const changePassword = async (passwordData) => {
   return response.data;
 };
 
+export const requestAdminPasswordReset = async (email) => {
+  const response = await api.post("/auth/admin/forgot-password", { email });
+  return response.data;
+};
+
+export const resetAdminPassword = async (token, newPassword) => {
+  const response = await api.post("/auth/admin/reset-password", { token, newPassword });
+  return response.data;
+};
+
 // Get My Profile
 export const getMyProfile = async () => {
-  const response = await api.get("/auth/profile");
+  const response = await api.get("/user/profile");
   return response.data;
 };

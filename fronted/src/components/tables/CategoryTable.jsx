@@ -25,7 +25,7 @@ const CategoryTable = ({
             categories.map((category) => (
               <tr key={category._id}>
                 <td>{category.catgName}</td>
-                <td>{category.description}</td>
+                <td>{category.description?.trim() || "No description provided"}</td>
                 <td>{category.status}</td>
 
                 <td>
@@ -33,24 +33,27 @@ const CategoryTable = ({
                     type="button"
                     onClick={() => onView(category)}
                     title="View"
+                    aria-label={`View ${category.catgName}`}
                   >
-                    <FaEye />
+                    <FaEye aria-hidden="true" /> View
                   </button>
 
                   <button
                     type="button"
                     onClick={() => onEdit(category)}
                     title="Edit"
+                    aria-label={`Edit ${category.catgName}`}
                   >
-                    <FaEdit />
+                    <FaEdit aria-hidden="true" /> Edit
                   </button>
 
                   <button
                     type="button"
                     onClick={() => onDelete(category._id)}
                     title="Delete"
+                    aria-label={`Delete ${category.catgName}`}
                   >
-                    <FaTrash />
+                    <FaTrash aria-hidden="true" /> Delete
                   </button>
                 </td>
               </tr>

@@ -1,68 +1,66 @@
-import React from "react";
-import { useParams, Link } from "react-router-dom";
+import React, { useEffect, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import { getNoticeById } from "../../services/noticeService";
+import { saveNotice } from "../../services/savedNoticeService";
+import { formatDate } from "../../utils/formatDate";
 
 const NoticeDetails = () => {
   const { id } = useParams();
+  const [notice, setNotice] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+  const [saving, setSaving] = useState(false);
 
-  // Temporary data - Backend API પછી connect કરીશું.
-  const notices = [
-    {
-      _id: "1",
-      title: "Water Supply Notice",
-      description:
-        "Water supply will remain closed tomorrow due to maintenance work. Please store sufficient water.",
-      category: "Water Supply",
-      publishDate: "2026-12-30",
-      expiryDate: "2027-01-02",
-    },
-    {
-      _id: "2",
-      title: "Electricity Notice",
-      description:
-        "Electricity maintenance work is scheduled. Please plan accordingly.",
-      category: "Electricity",
-      publishDate: "2026-12-29",
-      expiryDate: "2027-01-03",
-    },
-  ];
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    getNoticeById(id)
+      .then((response) => {
+        if (active) setNotice(response.data);
+      })
+      .catch((requestError) => {
+        if (active) setError(requestError.response?.data?.message || "Could not load notice.");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => { active = false; };
+  }, [id]);
 
-  const notice = notices.find((item) => item._id === id);
-
-  if (!notice) {
-    return (
-      <div className="container">
-        <h2>Notice Not Found</h2>
-        <Link to="/user/notices">Back to Notice Board</Link>
-      </div>
-    );
-  }
+  const handleSave = async () => {
+    if (!notice) return;
+    setError("");
+    setMessage("");
+    setSaving(true);
+    try {
+      await saveNotice(notice._id);
+      setMessage("Notice saved.");
+    } catch (requestError) {
+      setError(requestError.response?.data?.message || "Could not save notice.");
+    } finally {
+      setSaving(false);
+    }
+  };
 
   return (
     <div className="container">
       <h2 className="page-title">Notice Details</h2>
-
-      <div className="card">
-        <h3>{notice.title}</h3>
-
-        <p>
-          <strong>Category:</strong> {notice.category}
-        </p>
-
-        <p>
-          <strong>Description:</strong>
-        </p>
-        <p>{notice.description}</p>
-
-        <p>
-          <strong>Publish Date:</strong> {notice.publishDate}
-        </p>
-
-        <p>
-          <strong>Expiry Date:</strong> {notice.expiryDate}
-        </p>
-
-        <Link to="/user/notices">Back to Notice Board</Link>
-      </div>
+      {loading && <p>Loading notice…</p>}
+      {!loading && error && <div className="alert alert-danger">{error}</div>}
+      {!loading && message && <div className="alert alert-success">{message}</div>}
+      {!loading && notice && (
+        <div className="card">
+          <h3>{notice.title}</h3>
+          <p><strong>Category:</strong> {notice.catId?.catgName || "—"}</p>
+          <p><strong>Description:</strong></p>
+          <p>{notice.description}</p>
+          <p><strong>Publish Date:</strong> {formatDate(notice.publishDate)}</p>
+          <p><strong>Expiry Date:</strong> {formatDate(notice.expiryDate)}</p>
+          <button type="button" onClick={handleSave} disabled={saving}>{saving ? "Saving…" : "Save Notice"}</button>
+        </div>
+      )}
+      <p className="mt-3"><Link to="/user/notices">Back to Notice Board</Link></p>
     </div>
   );
 };

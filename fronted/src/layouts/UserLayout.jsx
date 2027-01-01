@@ -9,7 +9,7 @@ import Sidebar from "../components/common/Sidebar";
 const UserLayout = () => {
   return (
     <div className="user-layout">
-      <Header userName="User" />
+      <Header />
 
       <div className="layout-body">
         <Sidebar role="user" />

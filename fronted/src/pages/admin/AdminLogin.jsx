@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import useAuth from "../../hooks/useAuth";
 
 const AdminLogin = () => {
@@ -86,6 +86,9 @@ const AdminLogin = () => {
             {loading ? "Please Wait..." : "Login"}
           </button>
         </form>
+        <p className="text-center mt-3 mb-0">
+          <Link to="/admin-forgot-password">Forgot password?</Link>
+        </p>
       </div>
     </div>
   );

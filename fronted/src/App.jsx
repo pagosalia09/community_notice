@@ -13,6 +13,7 @@ import Home from "./pages/Home";
 
 // Admin Pages
 import AdminLogin from "./pages/admin/AdminLogin";
+import AdminForgotPassword from "./pages/admin/ForgotPassword";
 import AdminDashboard from "./pages/admin/Dashboard";
 import ManageUser from "./pages/admin/ManageUser";
 import ManageCategory from "./pages/admin/ManageCategory";
@@ -47,6 +48,7 @@ const App = () => {
       <Route path="/login" element={<UserLogin />} />
       <Route path="/register" element={<UserRegistration />} />
       <Route path="/admin-login" element={<AdminLogin />} />
+      <Route path="/admin-forgot-password" element={<AdminForgotPassword />} />
 
       {/* Admin Routes */}
       <Route

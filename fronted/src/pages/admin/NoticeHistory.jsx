@@ -1,14 +1,31 @@
-
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
+import { getNoticeHistory } from "../../services/noticeService";
+import { formatDate } from "../../utils/formatDate";
 
 const NoticeHistory = () => {
-  const [notices] = useState([]);
+  const [notices, setNotices] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  const loadHistory = useCallback(async () => {
+    try {
+      setError("");
+      const response = await getNoticeHistory();
+      setNotices(response.data || []);
+    } catch (requestError) {
+      setError(requestError.response?.data?.message || "Could not load notice history.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => { loadHistory(); }, [loadHistory]);
 
   return (
     <div className="notice-history-page">
       <h2>Notice History</h2>
-      <p>View the history of submitted and reviewed notices.</p>
-
+      <p>View approved and rejected notices.</p>
+      {error && <div className="alert alert-danger">{error}</div>}
       <div className="table-responsive">
         <table className="common-table">
           <thead>
@@ -20,30 +37,19 @@ const NoticeHistory = () => {
               <th>Approval Status</th>
             </tr>
           </thead>
-
           <tbody>
-            {notices.length > 0 ? (
-              notices.map((notice) => (
-                <tr key={notice._id}>
-                  <td>{notice.title}</td>
-                  <td>{notice.createBy?.name || "N/A"}</td>
-                  <td>
-                    {notice.publishDate
-                      ? new Date(notice.publishDate).toLocaleDateString()
-                      : "N/A"}
-                  </td>
-                  <td>
-                    {notice.expiryDate
-                      ? new Date(notice.expiryDate).toLocaleDateString()
-                      : "N/A"}
-                  </td>
-                  <td>{notice.approvalStatus}</td>
-                </tr>
-              ))
-            ) : (
-              <tr>
-                <td colSpan="5">No Notice History Found</td>
+            {loading ? (
+              <tr><td colSpan="5">Loading notice history…</td></tr>
+            ) : notices.length ? notices.map((notice) => (
+              <tr key={notice._id}>
+                <td>{notice.title}</td>
+                <td>{notice.createBy?.name || "—"}</td>
+                <td>{formatDate(notice.publishDate) || "—"}</td>
+                <td>{formatDate(notice.expiryDate) || "—"}</td>
+                <td>{notice.approvalStatus}</td>
               </tr>
+            )) : (
+              <tr><td colSpan="5">No Notice History Found</td></tr>
             )}
           </tbody>
         </table>

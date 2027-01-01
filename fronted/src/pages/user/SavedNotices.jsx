@@ -1,76 +1,60 @@
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { getSavedNotices, removeSavedNotice } from "../../services/savedNoticeService";
+import { formatDate } from "../../utils/formatDate";
 
 const SavedNotices = () => {
-  const [savedNotices, setSavedNotices] = useState([
-    {
-      _id: "1",
-      noticeId: "101",
-      title: "Water Supply Notice",
-      description: "Water supply will remain closed tomorrow.",
-      category: "Water Supply",
-      publishDate: "2026-12-30",
-    },
-    {
-      _id: "2",
-      noticeId: "102",
-      title: "Electricity Notice",
-      description: "Electricity maintenance work is scheduled.",
-      category: "Electricity",
-      publishDate: "2026-12-29",
-    },
-  ]);
+  const [savedNotices, setSavedNotices] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  const handleRemove = (id) => {
-    const confirmRemove = window.confirm(
-      "Remove this notice from saved notices?"
-    );
+  const loadSaved = useCallback(async () => {
+    try {
+      setError("");
+      const response = await getSavedNotices();
+      setSavedNotices(response.data || []);
+    } catch (requestError) {
+      setError(requestError.response?.data?.message || "Could not load saved notices.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
-    if (confirmRemove) {
-      setSavedNotices(
-        savedNotices.filter((notice) => notice._id !== id)
-      );
+  useEffect(() => { loadSaved(); }, [loadSaved]);
+
+  const handleRemove = async (savedId) => {
+    if (!window.confirm("Remove this notice from saved notices?")) return;
+    try {
+      await removeSavedNotice(savedId);
+      setSavedNotices((current) => current.filter((item) => item._id !== savedId));
+      setError("");
+    } catch (requestError) {
+      setError(requestError.response?.data?.message || "Could not remove saved notice.");
     }
   };
 
   return (
     <div className="container">
       <h2 className="page-title">Saved Notices</h2>
-
-      <div className="notice-list">
-        {savedNotices.length > 0 ? (
-          savedNotices.map((notice) => (
-            <div className="card" key={notice._id}>
-              <h3>{notice.title}</h3>
-
-              <p>{notice.description}</p>
-
-              <p>
-                <strong>Category:</strong> {notice.category}
-              </p>
-
-              <p>
-                <strong>Publish Date:</strong> {notice.publishDate}
-              </p>
-
-              <Link to={`/user/notice/${notice.noticeId}`}>
-                View Details
-              </Link>
-
-              {" | "}
-
-              <button
-                type="button"
-                onClick={() => handleRemove(notice._id)}
-              >
-                Remove
-              </button>
-            </div>
-          ))
-        ) : (
-          <p>No saved notices found.</p>
-        )}
-      </div>
+      {error && <div className="alert alert-danger">{error}</div>}
+      {loading ? <p>Loading saved notices…</p> : savedNotices.length ? (
+        <div className="notice-list">
+          {savedNotices.map((saved) => {
+            const notice = saved.noticeId;
+            if (!notice) return null;
+            return (
+              <article className="card" key={saved._id}>
+                <h3>{notice.title}</h3>
+                <p>{notice.description}</p>
+                <p><strong>Category:</strong> {notice.catId?.catgName || "—"}</p>
+                <p><strong>Publish Date:</strong> {formatDate(notice.publishDate)}</p>
+                <Link to={`/user/notice/${notice._id}`}>View Details</Link>{" "}
+                <button type="button" onClick={() => handleRemove(saved._id)}>Remove</button>
+              </article>
+            );
+          })}
+        </div>
+      ) : <p>No saved notices found.</p>}
     </div>
   );
 };

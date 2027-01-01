@@ -32,7 +32,7 @@ export const deleteUser = async (id) => {
 
 // Update My Profile
 export const updateMyProfile = async (profileData) => {
-  const response = await api.put("/users/profile", profileData);
+  const response = await api.put("/user/profile", profileData);
   return response.data;
 };
 

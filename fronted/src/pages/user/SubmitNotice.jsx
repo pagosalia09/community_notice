@@ -1,118 +1,97 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { getAllCategories } from "../../services/categoryService";
+import { addNotice } from "../../services/noticeService";
+
+const emptyForm = {
+  title: "",
+  description: "",
+  catId: "",
+  publishDate: "",
+  expiryDate: "",
+};
 
 const SubmitNotice = () => {
-  const [formData, setFormData] = useState({
-    title: "",
-    description: "",
-    catId: "",
-    publishDate: "",
-    expiryDate: "",
-  });
+  const navigate = useNavigate();
+  const [formData, setFormData] = useState(emptyForm);
+  const [categories, setCategories] = useState([]);
+  const [loadingCategories, setLoadingCategories] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
 
-  // Temporary categories - પછી Category API સાથે connect કરીશું.
-  const categories = [
-    { _id: "1", catgName: "Water Supply" },
-    { _id: "2", catgName: "Electricity" },
-    { _id: "3", catgName: "General Notice" },
-  ];
+  useEffect(() => {
+    let active = true;
+    getAllCategories()
+      .then((response) => {
+        if (active) {
+          setCategories((response.data || []).filter((category) => category.status === "active"));
+        }
+      })
+      .catch((requestError) => {
+        if (active) setError(requestError.response?.data?.message || "Could not load categories.");
+      })
+      .finally(() => {
+        if (active) setLoadingCategories(false);
+      });
+    return () => { active = false; };
+  }, []);
 
-  const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
+  const handleChange = (event) => {
+    setFormData((current) => ({ ...current, [event.target.name]: event.target.value }));
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    setError("");
     if (formData.expiryDate < formData.publishDate) {
-      alert("Expiry Date cannot be before Publish Date!");
+      setError("Expiry date must be on or after the publish date.");
       return;
     }
 
-    console.log("Submitted Notice:", formData);
-
-    alert("Notice submitted successfully! Waiting for Admin Approval.");
-
-    setFormData({
-      title: "",
-      description: "",
-      catId: "",
-      publishDate: "",
-      expiryDate: "",
-    });
+    try {
+      setSubmitting(true);
+      await addNotice(formData);
+      navigate("/user/my-notices", { state: { noticeSubmitted: true } });
+    } catch (requestError) {
+      setError(requestError.response?.data?.message || "Could not submit notice.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
     <div className="container">
       <h2 className="page-title">Submit Notice</h2>
-
       <div className="card">
+        {error && <div className="alert alert-danger">{error}</div>}
         <form onSubmit={handleSubmit}>
           <div className="form-group">
-            <label>Notice Title</label>
-            <input
-              type="text"
-              name="title"
-              value={formData.title}
-              onChange={handleChange}
-              required
-            />
+            <label htmlFor="title">Notice Title</label>
+            <input id="title" type="text" name="title" value={formData.title} onChange={handleChange} required />
           </div>
-
           <div className="form-group">
-            <label>Description</label>
-            <textarea
-              name="description"
-              value={formData.description}
-              onChange={handleChange}
-              rows="5"
-              required
-            />
+            <label htmlFor="description">Description</label>
+            <textarea id="description" name="description" value={formData.description} onChange={handleChange} rows="5" required />
           </div>
-
           <div className="form-group">
-            <label>Category</label>
-            <select
-              name="catId"
-              value={formData.catId}
-              onChange={handleChange}
-              required
-            >
-              <option value="">Select Category</option>
-
-              {categories.map((category) => (
-                <option key={category._id} value={category._id}>
-                  {category.catgName}
-                </option>
-              ))}
+            <label htmlFor="catId">Category</label>
+            <select id="catId" name="catId" value={formData.catId} onChange={handleChange} disabled={loadingCategories || categories.length === 0} required>
+              <option value="">{loadingCategories ? "Loading categories…" : "Select Category"}</option>
+              {categories.map((category) => <option key={category._id} value={category._id}>{category.catgName}</option>)}
             </select>
+            {!loadingCategories && categories.length === 0 && <p>No active categories are available.</p>}
           </div>
-
           <div className="form-group">
-            <label>Publish Date</label>
-            <input
-              type="date"
-              name="publishDate"
-              value={formData.publishDate}
-              onChange={handleChange}
-              required
-            />
+            <label htmlFor="publishDate">Publish Date</label>
+            <input id="publishDate" type="date" name="publishDate" value={formData.publishDate} onChange={handleChange} required />
           </div>
-
           <div className="form-group">
-            <label>Expiry Date</label>
-            <input
-              type="date"
-              name="expiryDate"
-              value={formData.expiryDate}
-              onChange={handleChange}
-              required
-            />
+            <label htmlFor="expiryDate">Expiry Date</label>
+            <input id="expiryDate" type="date" name="expiryDate" value={formData.expiryDate} onChange={handleChange} required />
           </div>
-
-          <button type="submit">Submit Notice</button>
+          <button type="submit" className="btn btn-primary" disabled={submitting || loadingCategories || categories.length === 0}>
+            {submitting ? "Submitting…" : "Submit Notice"}
+          </button>
         </form>
       </div>
     </div>

@@ -1,8 +1,13 @@
-
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import CategoryForm from "../../components/forms/CategoryForm";
 import CategoryTable from "../../components/tables/CategoryTable";
 import ConfirmDialog from "../../components/common/ConfirmDialog";
+import {
+  addCategory,
+  deleteCategory,
+  getAllCategories,
+  updateCategory,
+} from "../../services/categoryService";
 
 const ManageCategory = () => {
   const [categories, setCategories] = useState([]);
@@ -10,6 +15,23 @@ const ManageCategory = () => {
   const [isEdit, setIsEdit] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [deleteId, setDeleteId] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+
+  const loadCategories = useCallback(async () => {
+    try {
+      setError("");
+      const response = await getAllCategories();
+      setCategories(response.data || []);
+    } catch (requestError) {
+      setError(requestError.response?.data?.message || "Could not load categories.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => { loadCategories(); }, [loadCategories]);
 
   const handleAdd = () => {
     setSelectedCategory(null);
@@ -17,68 +39,61 @@ const ManageCategory = () => {
     setShowForm(true);
   };
 
-  const handleSubmit = (formData) => {
-    if (isEdit) {
-      setCategories((prev) =>
-        prev.map((category) =>
-          category._id === selectedCategory._id
-            ? { ...category, ...formData }
-            : category
-        )
-      );
-    } else {
-      setCategories((prev) => [
-        ...prev,
-        { ...formData, _id: Date.now().toString() }
-      ]);
+  const handleSubmit = async (formData) => {
+    setSaving(true);
+    setError("");
+    try {
+      if (isEdit) await updateCategory(selectedCategory._id, formData);
+      else await addCategory(formData);
+      setShowForm(false);
+      await loadCategories();
+    } catch (requestError) {
+      setError(requestError.response?.data?.message || "Could not save category.");
+    } finally {
+      setSaving(false);
     }
-
-    setShowForm(false);
   };
 
-  const handleEdit = (category) => {
-    setSelectedCategory(category);
-    setIsEdit(true);
-    setShowForm(true);
-  };
-
-  const handleDelete = () => {
-    setCategories((prev) =>
-      prev.filter((category) => category._id !== deleteId)
-    );
-
-    setDeleteId(null);
+  const handleDelete = async () => {
+    if (!deleteId) return;
+    try {
+      await deleteCategory(deleteId);
+      setCategories((current) => current.filter((category) => category._id !== deleteId));
+      setDeleteId(null);
+      setError("");
+    } catch (requestError) {
+      setError(requestError.response?.data?.message || "Could not delete category.");
+      setDeleteId(null);
+    }
   };
 
   const handleView = (category) => {
-    alert(
-      `Category: ${category.catgName}\nDescription: ${category.description}\nStatus: ${category.status}`
-    );
+    window.alert(`Category: ${category.catgName}\nDescription: ${category.description}\nStatus: ${category.status}`);
   };
 
   return (
     <div className="manage-category-page">
       <h2>Manage Categories</h2>
-
+      {error && <div className="alert alert-danger">{error}</div>}
       {!showForm ? (
         <>
-          <button onClick={handleAdd}>Add Category</button>
-
-          <CategoryTable
-            categories={categories}
-            onView={handleView}
-            onEdit={handleEdit}
-            onDelete={setDeleteId}
-          />
+          <button type="button" onClick={handleAdd}>Add Category</button>
+          {loading ? <p>Loading categories…</p> : (
+            <CategoryTable
+              categories={categories}
+              onView={handleView}
+              onEdit={(category) => { setSelectedCategory(category); setIsEdit(true); setShowForm(true); }}
+              onDelete={setDeleteId}
+            />
+          )}
         </>
       ) : (
-        <CategoryForm
-          initialData={selectedCategory || {}}
-          isEdit={isEdit}
-          onSubmit={handleSubmit}
-        />
+        <>
+          {saving && <p>Saving category…</p>}
+          <CategoryForm initialData={selectedCategory || {}} isEdit={isEdit} onSubmit={handleSubmit} />
+          <button type="button" onClick={() => setShowForm(false)} disabled={saving}>Cancel</button>
+        </>
       )}
-
       <ConfirmDialog
         isOpen={Boolean(deleteId)}
         title="Delete Category"

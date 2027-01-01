@@ -4,7 +4,7 @@ import useAuth from "../../hooks/useAuth";
 
 const UserLogin = () => {
   const navigate = useNavigate();
-  const { login } = useAuth();
+  const { login, logout } = useAuth();
 
   const [formData, setFormData] = useState({
     email: "",
@@ -30,12 +30,11 @@ const UserLogin = () => {
 
       const loggedInUser = await login(formData);
 
-      if (loggedInUser.role?.toLowerCase() === "admin") {
-        navigate("/admin/dashboard");
-      } else if (loggedInUser.role?.toLowerCase() === "user") {
+      if (loggedInUser.role?.toLowerCase() === "user") {
         navigate("/user/dashboard");
       } else {
-        setError("Invalid user role.");
+        logout();
+        setError("This account is not a user account. Use the correct login page.");
       }
     } catch (err) {
       setError(
