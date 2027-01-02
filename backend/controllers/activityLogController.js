@@ -6,15 +6,19 @@ const generateResponse = require("../utils/generateResponse");
 const getAllActivityLogs = async (req, res) => {
   try {
     const activityLogs = await ActivityLog.find()
-      .populate("adminId", "name email")
+      .populate("adminId", "name email role")
       .sort({ createAt: -1 });
+
+    const adminActivities = activityLogs.filter(
+      (activityLog) => activityLog.adminId?.role === "admin"
+    );
 
     return generateResponse(
       res,
       200,
       true,
       "Activity logs fetched successfully",
-      activityLogs
+      adminActivities
     );
 
   } catch (error) {
@@ -28,9 +32,9 @@ const getAllActivityLogs = async (req, res) => {
 const getActivityLogDetails = async (req, res) => {
   try {
     const activityLog = await ActivityLog.findById(req.params.id)
-      .populate("adminId", "name email");
+      .populate("adminId", "name email role");
 
-    if (!activityLog) {
+    if (!activityLog || activityLog.adminId?.role !== "admin") {
       return generateResponse(
         res, 404, false, "Activity log not found"
       );

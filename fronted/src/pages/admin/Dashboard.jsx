@@ -1,11 +1,6 @@
-
 import React, { useEffect, useState } from "react";
-import {
-  FaUsers,
-  FaList,
-  FaBullhorn,
-  FaClipboardCheck
-} from "react-icons/fa";
+import { Link } from "react-router-dom";
+import { FaUsers, FaList, FaBullhorn, FaClipboardCheck } from "react-icons/fa";
 import { getAdminDashboard } from "../../services/dashboardService";
 
 const Dashboard = () => {
@@ -19,18 +14,16 @@ const Dashboard = () => {
         if (active) setData(response.data);
       })
       .catch((requestError) => {
-        if (active) {
-          setError(requestError.response?.data?.message || "Could not load dashboard.");
-        }
+        if (active) setError(requestError.response?.data?.message || "Could not load dashboard.");
       });
     return () => { active = false; };
   }, []);
 
   const dashboardCards = [
-    { title: "Total Users", count: data?.totalUsers ?? "—", icon: <FaUsers /> },
-    { title: "Total Categories", count: data?.totalCategories ?? "—", icon: <FaList /> },
-    { title: "Total Notices", count: data?.totalNotices ?? "—", icon: <FaBullhorn /> },
-    { title: "Pending Notices", count: data?.pendingNotices ?? "—", icon: <FaClipboardCheck /> },
+    { title: "Total Users", count: data?.totalUsers ?? "—", icon: <FaUsers />, path: "/admin/users" },
+    { title: "Total Categories", count: data?.totalCategories ?? "—", icon: <FaList />, path: "/admin/categories" },
+    { title: "Total Notices", count: data?.totalNotices ?? "—", icon: <FaBullhorn />, path: "/admin/notices" },
+    { title: "Pending Notices", count: data?.pendingNotices ?? "—", icon: <FaClipboardCheck />, path: "/admin/notice-approval" },
   ];
 
   return (
@@ -38,14 +31,13 @@ const Dashboard = () => {
       <h2>Admin Dashboard</h2>
       <p>Welcome to Community Notice Board Admin Panel.</p>
       {error && <div className="alert alert-danger">{error}</div>}
-
       <div className="dashboard-cards">
         {dashboardCards.map((card) => (
-          <div className="dashboard-card" key={card.title}>
+          <Link className="dashboard-card dashboard-card-link" to={card.path} key={card.title}>
             <div className="dashboard-icon">{card.icon}</div>
             <h3>{card.count}</h3>
             <p>{card.title}</p>
-          </div>
+          </Link>
         ))}
       </div>
     </div>
