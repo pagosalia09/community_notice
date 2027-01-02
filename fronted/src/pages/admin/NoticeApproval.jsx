@@ -25,7 +25,7 @@ const NoticeApproval = () => {
   useEffect(() => { loadPendingNotices(); }, [loadPendingNotices]);
 
   const handleAction = async (notice, action) => {
-    if (action === "reject" && !window.confirm(`Reject “${notice.title}”?`)) return;
+    if (action === "reject" && !window.confirm(`Reject "${notice.title}"?`)) return;
     setActionId(notice._id);
     setError("");
     setMessage("");
@@ -42,51 +42,54 @@ const NoticeApproval = () => {
   };
 
   return (
-    <div className="notice-approval-page">
-      <h2>Notice Approval</h2>
-      <p>Review notices submitted by users.</p>
-      {error && <div className="alert alert-danger">{error}</div>}
-      {message && <div className="alert alert-success">{message}</div>}
-      <div className="table-responsive">
-        <table className="common-table">
-          <thead>
-            <tr>
-              <th>Title</th>
-              <th>Description</th>
-              <th>Category</th>
-              <th>Submitted By</th>
-              <th>Publish Date</th>
-              <th>Approval Status</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {loading ? (
-              <tr><td colSpan="7">Loading pending notices…</td></tr>
-            ) : notices.length ? notices.map((notice) => (
-              <tr key={notice._id}>
-                <td>{notice.title}</td>
-                <td>{notice.description}</td>
-                <td>{notice.catId?.catgName || "—"}</td>
-                <td>{notice.createBy?.name || "—"}</td>
-                <td>{formatDate(notice.publishDate)}</td>
-                <td>{notice.approvalStatus}</td>
-                <td>
-                  <button type="button" onClick={() => handleAction(notice, "approve")} disabled={actionId === notice._id} aria-label={`Approve ${notice.title}`}>
-                    <FaCheck aria-hidden="true" /> Approve
-                  </button>{" "}
-                  <button type="button" onClick={() => handleAction(notice, "reject")} disabled={actionId === notice._id} aria-label={`Reject ${notice.title}`}>
-                    <FaTimes aria-hidden="true" /> Reject
-                  </button>
-                </td>
-              </tr>
-            )) : (
-              <tr><td colSpan="7">No Pending Notices Found</td></tr>
-            )}
-          </tbody>
-        </table>
-      </div>
-    </div>
+    <section className="notice-approval-page">
+      <header className="notice-approval-heading">
+        <div>
+          <h2>Notice Approval</h2>
+          <p>Review user submissions and approve or reject each notice.</p>
+        </div>
+        <span className="notice-pending-count">{notices.length} pending</span>
+      </header>
+
+      {error && <div className="alert alert-danger" role="alert">{error}</div>}
+      {message && <div className="alert alert-success" role="status">{message}</div>}
+
+      {loading ? (
+        <div className="notice-approval-empty">Loading pending notices…</div>
+      ) : notices.length ? (
+        <div className="notice-approval-list">
+          {notices.map((notice) => (
+            <article className="notice-review-card" key={notice._id}>
+              <div className="notice-review-main">
+                <div className="notice-review-title-row">
+                  <h3>{notice.title}</h3>
+                  <span className="notice-pending-badge">Pending</span>
+                </div>
+                <p className="notice-review-description">{notice.description}</p>
+                <dl className="notice-review-meta">
+                  <div><dt>Category</dt><dd>{notice.catId?.catgName || "—"}</dd></div>
+                  <div><dt>Submitted by</dt><dd>{notice.createBy?.name || "—"}</dd></div>
+                  <div><dt>Publish date</dt><dd>{formatDate(notice.publishDate) || "—"}</dd></div>
+                </dl>
+              </div>
+              <div className="notice-review-actions">
+                <button type="button" className="btn btn-primary" onClick={() => handleAction(notice, "approve")} disabled={Boolean(actionId)} aria-label={`Approve ${notice.title}`}>
+                  <FaCheck aria-hidden="true" /> {actionId === notice._id ? "Working…" : "Approve"}
+                </button>
+                <button type="button" className="btn notice-reject-btn" onClick={() => handleAction(notice, "reject")} disabled={Boolean(actionId)} aria-label={`Reject ${notice.title}`}>
+                  <FaTimes aria-hidden="true" /> Reject
+                </button>
+              </div>
+            </article>
+          ))}
+        </div>
+      ) : (
+        <div className="notice-approval-empty">
+          <h3>All caught up</h3>
+          <p>There are no notices waiting for approval.</p>
+        </div>
+      )}
+    </section>
   );
 };
 

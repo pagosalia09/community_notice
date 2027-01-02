@@ -90,8 +90,13 @@ const ManageCategory = () => {
       ) : (
         <>
           {saving && <p>Saving category…</p>}
-          <CategoryForm initialData={selectedCategory || {}} isEdit={isEdit} onSubmit={handleSubmit} />
-          <button type="button" onClick={() => setShowForm(false)} disabled={saving}>Cancel</button>
+          <CategoryForm
+            initialData={selectedCategory || {}}
+            isEdit={isEdit}
+            onSubmit={handleSubmit}
+            onCancel={() => setShowForm(false)}
+            saving={saving}
+          />
         </>
       )}
       <ConfirmDialog

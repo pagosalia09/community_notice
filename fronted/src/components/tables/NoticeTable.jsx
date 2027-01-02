@@ -1,6 +1,7 @@
 
 import React from "react";
 import { FaEdit, FaTrash, FaEye } from "react-icons/fa";
+import { formatDate } from "../../utils/formatDate";
 
 const NoticeTable = ({
   notices = [],
@@ -28,16 +29,8 @@ const NoticeTable = ({
               <tr key={notice._id}>
                 <td>{notice.title}</td>
                 <td>{notice.catId?.catgName || "N/A"}</td>
-                <td>
-                  {notice.publishDate
-                    ? new Date(notice.publishDate).toLocaleDateString()
-                    : "N/A"}
-                </td>
-                <td>
-                  {notice.expiryDate
-                    ? new Date(notice.expiryDate).toLocaleDateString()
-                    : "N/A"}
-                </td>
+                <td>{formatDate(notice.publishDate) || "N/A"}</td>
+                <td>{formatDate(notice.expiryDate) || "N/A"}</td>
                 <td>{notice.approvalStatus}</td>
 
                 <td>

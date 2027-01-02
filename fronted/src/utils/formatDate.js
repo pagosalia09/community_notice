@@ -2,9 +2,10 @@
 export const formatDate = (date) => {
   if (!date) return "";
 
-  return new Date(date).toLocaleDateString("en-IN", {
+  return new Date(date).toLocaleDateString("en-GB", {
+    timeZone: "UTC",
     day: "2-digit",
-    month: "short",
+    month: "2-digit",
     year: "numeric",
   });
 };
@@ -13,11 +14,12 @@ export const formatDate = (date) => {
 export const formatDateTime = (date) => {
   if (!date) return "";
 
-  return new Date(date).toLocaleString("en-IN", {
+  return new Date(date).toLocaleString("en-GB", {
     day: "2-digit",
-    month: "short",
+    month: "2-digit",
     year: "numeric",
     hour: "2-digit",
     minute: "2-digit",
+    hour12: true,
   });
 };

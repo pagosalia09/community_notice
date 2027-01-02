@@ -82,8 +82,13 @@ const ManageUser = () => {
       ) : (
         <>
           {saving && <p>Saving user…</p>}
-          <UserForm initialData={selectedUser || {}} isEdit={isEdit} onSubmit={handleSubmit} />
-          <button type="button" onClick={() => setShowForm(false)} disabled={saving}>Cancel</button>
+          <UserForm
+            initialData={selectedUser || {}}
+            isEdit={isEdit}
+            onSubmit={handleSubmit}
+            onCancel={() => setShowForm(false)}
+            saving={saving}
+          />
         </>
       )}
       <ConfirmDialog isOpen={Boolean(deleteId)} title="Delete User" message="Are you sure you want to delete this user?" onConfirm={handleDelete} onCancel={() => setDeleteId(null)} />
