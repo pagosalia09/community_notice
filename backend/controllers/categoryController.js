@@ -1,5 +1,6 @@
 
 const Category = require("../models/Category");
+const Notice = require("../models/Notice");
 const generateResponse = require("../utils/generateResponse");
 const generateActivityLog = require("../utils/generateActivityLog");
 
@@ -108,6 +109,16 @@ const updateCategory = async (req, res) => {
 // Delete Category
 const deleteCategory = async (req, res) => {
   try {
+    const linkedNoticeCount = await Notice.countDocuments({ catId: req.params.id });
+    if (linkedNoticeCount > 0) {
+      return generateResponse(
+        res,
+        409,
+        false,
+        `This category is used by ${linkedNoticeCount} notice${linkedNoticeCount === 1 ? "" : "s"}. Move or delete those notices before deleting the category.`
+      );
+    }
+
     const category = await Category.findByIdAndDelete(req.params.id);
 
     if (!category) {
